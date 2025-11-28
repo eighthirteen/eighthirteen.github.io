@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的智能日历</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 添加模态框HTML -->
+    <div id="addEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加新事件</h3>
+                <button class="close-btn" id="closeAddEventModal">&times;</button>
+            </div>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label class="form-label">事件标题</label>
+                    <input type="text" class="form-input" id="eventTitle" placeholder="输入事件标题" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">事件类型</label>
+                    <select class="form-select" id="eventType" required>
+                        <option value="">选择事件类型</option>
+                        <option value="event-work">工作</option>
+                        <option value="event-personal">个人</option>
+                        <option value="event-meeting">会议</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">开始时间</label>
+                    <input type="time" class="form-input" id="eventStartTime" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">结束时间</label>
+                    <input type="time" class="form-input" id="eventEndTime" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">事件描述</label>
+                    <textarea class="form-textarea" id="eventDescription" placeholder="输入事件描述（可选）"></textarea>
+                </div>
+                
+                <input type="hidden" id="selectedDate">
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAddEvent">取消</button>
+                    <button type="submit" class="btn btn-primary">保存事件</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="eventDetailModal" class="modal">
+        <div class="event-detail">
+            <div class="event-detail-header">
+                <h3 class="event-detail-title" id="detailEventTitle">事件标题</h3>
+                <button class="close-btn" id="closeEventDetail">&times;</button>
+            </div>
+            <div class="event-detail-body">
+                <div class="event-detail-item">
+                    <span class="event-detail-label">类型:</span>
+                    <span class="event-detail-value" id="detailEventType">工作</span>
+                </div>
+                <div class="event-detail-item">
+                    <span class="event-detail-label">时间:</span>
+                    <span class="event-detail-value" id="detailEventTime">10:00 - 11:00</span>
+                </div>
+                <div class="event-detail-item">
+                    <span class="event-detail-label">描述:</span>
+                    <span class="event-detail-value" id="detailEventDescription">无描述</span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="delete-btn" id="deleteEvent">删除事件</button>
+                <button class="btn btn-secondary" id="closeEventDetailBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo" id="homeBtn">
+                <div class="logo-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h1>Nexus Dashboard</h1>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <div>
+                    <div class="user-name">John Doe</div>
+                    <div class="user-role">管理员</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="dashboard page active" id="dashboardPage">
+            <div class="sidebar">
+                <div class="nav-section">
+                    <div class="nav-title">主导航</div>
+                    <div class="nav-item active" data-page="dashboard">
+                        <div class="nav-icon"><i class="fas fa-home"></i></div>
+                        <div>仪表板</div>
+                    </div>
+                    <div class="nav-item" data-page="calendar">
+                        <div class="nav-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div>日历</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div>分析</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-users"></i></div>
+                        <div>团队</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div>项目</div>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">工具</div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-cog"></i></div>
+                        <div>设置</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-bell"></i></div>
+                        <div>通知</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div>安全</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon"><i class="fas fa-question-circle"></i></div>
+                        <div>帮助</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">快速操作</div>
+                        <div class="card-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                    </div>
+                    <div class="button-grid">
+                        <div class="action-btn">
+                            <div class="btn-icon color-1">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div class="btn-text">新建项目</div>
+                        </div>
+                        <div class="action-btn">
+                            <div class="btn-icon color-2">
+                                <i class="fas fa-upload"></i>
+                            </div>
+                            <div class="btn-text">上传文件</div>
+                        </div>
+                        <div class="action-btn">
+                            <div class="btn-icon color-3">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="btn-text">生成报告</div>
+                        </div>
+                        <div class="action-btn">
+                            <div class="btn-icon color-4">
+                                <i class="fas fa-users-cog"></i>
+                            </div>
+                            <div class="btn-text">团队设置</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card wide-card">
+                    <div class="card-header">
+                        <div class="card-title">系统概览</div>
+                        <div class="card-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon color-1">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>72%</h3>
+                                <p>CPU 使用率</p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon color-2">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>4.2 GB</h3>
+                                <p>内存使用</p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon color-3">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>64%</h3>
+                                <p>存储空间</p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon color-4">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>328 Mbps</h3>
+                                <p>网络速度</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="page" id="calendarPage">
+            <div class="calendar-header">
+                <div class="calendar-nav">
+                    <button class="nav-btn" id="prevMonth">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h2 class="current-month" id="currentMonth">2024年1月</h2>
+                    <button class="nav-btn" id="nextMonth">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="calendar-view-options">
+                    <div class="view-option">日</div>
+                    <div class="view-option">周</div>
+                    <div class="view-option active">月</div>
+                    <div class="view-option">年</div>
+                </div>
+            </div>
+            
+            <div class="dashboard">
+                <div class="calendar-sidebar">
+                    <div class="upcoming-events">
+                        <h3>即将到来</h3>
+                        <div class="event-item">
+                            <div class="event-time">10:00</div>
+                            <div class="event-details">
+                                <h4>团队会议</h4>
+                                <p>项目进度讨论</p>
+                            </div>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-time">14:30</div>
+                            <div class="event-details">
+                                <h4>客户演示</h4>
+                                <p>新产品展示</p>
+                            </div>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-time">16:00</div>
+                            <div class="event-details">
+                                <h4>代码审查</h4>
+                                <p>新功能代码审查</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="wide-card">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- 日历将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="scripts/app.js"></script>
+</body>
+</html>
